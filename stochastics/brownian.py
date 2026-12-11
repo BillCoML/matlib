@@ -15,12 +15,12 @@ def rw_rvs(steps: int, start: int = 0, p: float = 0.5):
 
 
 
-def bm_rw_rvs(steps: int, start: int = 0, p: float = 0.5, eps = 1e-2, d_coef = 1, paths = 1, details = True):
+def bm_rvs(steps: int, start: int = 0, p: float = 0.5, eps = 1e-2, d_coef = 1, paths = 1, details = True):
     '''
     Generate a Brownian Motion using Random Walk.
 
     steps: Brownian time horizon.
-    eps: Spatial scaling factor.
+    eps: Spatial scaling factor. Smaller eps yield more accuracy of approximation to Brownian Motion.
     paths: Number of independent sample paths.
     '''
     if eps <= 0:
@@ -29,11 +29,19 @@ def bm_rw_rvs(steps: int, start: int = 0, p: float = 0.5, eps = 1e-2, d_coef = 1
     if paths < 1:
         raise ValueError("paths must be positive")
 
+    if d_coef < 0:
+        raise ValueError("d_coef must be non-negative")
+
     rw_steps = int(steps / eps**2)
 
-    bm = np.array([d_coef * eps * rw_rvs(steps=rw_steps, start=start, p=p)
-                   for _ in range(paths)]) \
-                   .squeeze()
+    bm = np.array([
+        start + d_coef * eps * np.cumsum(
+            np.concatenate(([0], np.random.choice(
+                [-1, 1], size=rw_steps, p=[1-p, p]
+            )))
+        )
+        for _ in range(paths)
+    ]).squeeze()
 
     if details:
 
