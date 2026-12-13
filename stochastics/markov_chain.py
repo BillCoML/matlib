@@ -99,15 +99,6 @@ def is_reversible(P: np.array, discrete = True, atol = 1e-8):
 
 
 #. Metropolis-Hastings using Detailed Balance in DTMC
-A = np.array([
-    [-3, 3, 0],
-    [0, -3, 3],
-    [0, 0, 0]
-])
-
-print(transition_prob_continuous(A, 0.03, atol=1e-12))
-
-
 
 
 
