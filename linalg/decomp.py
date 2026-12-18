@@ -13,13 +13,16 @@ def qr(V, tol: float = 1e-12):
 
     # Drop zero (or near-zero) columns using a scale-aware norm threshold
     col_norms = np.linalg.norm(U, axis=0)
-    scale = max(np.linalg.norm(V, axis=0).max(initial=0.0), 1.0)
-    U_non_zero = U[:, col_norms > tol * scale]
+
+    if np.any(col_norms <= tol):
+        V_fixed = V.copy().astype(float)
+        V_fixed[:, col_norms <= tol] = np.random.randn(V.shape[0], np.sum(col_norms <= tol))
+        U = gram_schmidt(V_fixed)
 
     #Normalize
-    Q = normalize(U_non_zero)
+    Q = normalize(U)
     R = Q.T @ V
-    R = np.where(R > tol, R, 0)
+    R = np.where(np.abs(R) > tol, R, 0)
 
     return Q, R
 
@@ -32,7 +35,7 @@ def eigenval_qr(A: np.array, max_iter = 5000, atol = 1e-12):
 
     for _ in range(max_iter):
         mu = A_[-1, -1]
-        q, r = qr(A_ - mu * np.eye(n))
+        q, r = qr(A_ - mu * np.eye(n)) #Shifting to accelerate convergence.
         A_ = r @ q + mu * np.eye(n)
         V = V @ q
 
@@ -45,7 +48,7 @@ def eigenval_qr(A: np.array, max_iter = 5000, atol = 1e-12):
 
 
 def svd(A: np.array):
-    '''Singular Values Decomposition'''
+    '''Singular Value Decomposition'''
     eigenvals, V = eigenval_qr(A.T @ A)
 
     #Sort eigenvals
